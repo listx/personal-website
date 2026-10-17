@@ -146,5 +146,5 @@ clean:
 		$(archive_file) \
 		$(obj_files) \
 		site.tar site.tar.gz \
-		site/* \
+		site/*
 .PHONY: clean
