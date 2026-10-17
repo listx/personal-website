@@ -12,7 +12,6 @@ nonTangledPathspecs = [
    ":(exclude,top)favicon*",
    ":(exclude,top)file/",
    ":(exclude,top)img/",
-   ":(exclude,top)legacy-generated-repo/",
    ":(exclude,top)post/2013-*.org",
    ":(exclude,top)post/2014-*.org",
    ":(exclude,top)post/2015-*.org",

@@ -41,7 +41,6 @@ nonTangledPathspecs = [
    ":(exclude,top)favicon*",
    ":(exclude,top)file/",
    ":(exclude,top)img/",
-   ":(exclude,top)legacy-generated-repo/",
    ":(exclude,top)post/2013-*.org",
    ":(exclude,top)post/2014-*.org",
    ":(exclude,top)post/2015-*.org",
@@ -106,7 +105,6 @@ update:
 .PHONY: update
 
 clean:
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 	rm -rf \
 		$(archive_file) \
@@ -136,7 +134,6 @@ broken (all of the old URLs will still work).
 #+begin_src makefile
 site.tar.gz: $(archive_file) weave vendor/mathjax vendor/<<mathjax-font>>-font vendor/source-fonts
 	rm -f site.tar site.tar.gz
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 	cd codex && git submodule update --init --recursive
 
@@ -145,11 +142,8 @@ site.tar.gz: $(archive_file) weave vendor/mathjax vendor/<<mathjax-font>>-font v
 	<<fix-jquery>>
 	<<fix-google-fonts>>
 
-	# (ref:Makefile:publish-legacy)
-	tar cvf site.tar -C legacy-generated-repo --exclude='**/.*' .
-
 	# (ref:Makefile:publish-site)
-	tar rvf site.tar -C site .
+	tar cvf site.tar -C site .
 
 	# (ref:Makefile:publish-codex)
 	find -L codex -path 'codex/deps/elisp/lilac/deps' -prune -o \
@@ -163,7 +157,6 @@ site.tar.gz: $(archive_file) weave vendor/mathjax vendor/<<mathjax-font>>-font v
 	gzip site.tar
 
 	# (ref:Makefile:publish-cleanup)
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 
 # (ref:Makefile:publish-get-mathjax-fonts)
@@ -178,8 +171,6 @@ PAGES_DIR := listx.github.io
 
 publish: site.tar.gz
 	@test -d $(PAGES_DIR)/.git || { echo "Error: $(PAGES_DIR) is not a git repo." >&2; exit 1; }
-	# Remove everything except .git so deleted files disappear from the site.
-	find $(PAGES_DIR) -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
 	tar -xzf site.tar.gz -C $(PAGES_DIR)
 	# The tarball excludes dotfiles, so add these back.
 	touch $(PAGES_DIR)/.nojekyll
@@ -190,11 +181,7 @@ publish: site.tar.gz
 	touch publish
 #+end_src
 
-[[(Makefile:publish-legacy)]] bundles up the old legacy content into a tar file,
-after which we tar up Lilac's woven content into the same tar file.
-
-[[(Makefile:publish-site)]] publishes the main site; this comes after
-[[(Makefile:publish-legacy)]] just in case we want to overwrite any old pages.
+[[(Makefile:publish-site)]] publishes the main site.
 
 [[(Makefile:publish-codex)]] publishes the https://git.sr.ht/~listx/codex repo.
 
@@ -272,17 +259,12 @@ Nowe we make the old content refer to this newer version in [[fix-mathjax]].
 
 #+name: fix-mathjax
 #+begin_src sh
-find legacy-generated-repo -type f -name "*.html" \
-	-exec sed -i 's|https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML|/vendor/mathjax/tex-mml-chtml.js|g' {} +
 find codex -path 'codex/deps' -prune -o \
 	-type f -name "*.html" \
 	-exec sed -i 's|https://cdn.jsdelivr.net/npm/mathjax@4.0.0-beta.4/tex-mml-chtml.js|/vendor/mathjax/tex-mml-chtml.js|g' {} +
 
 find codex -path 'codex/deps' -prune -o -type f -name "*.html" -exec \
 	<<sed-inject-mathjax-font-codex>> {} +
-
-find legacy-generated-repo -type f -name "*.html" -exec \
-	<<sed-inject-mathjax-font-legacy>> {} +
 #+end_src
 
 Below we modify the HTML files depending on their "flavor". The critical piece
@@ -301,38 +283,6 @@ sed -i 's|output:[[:space:]]*{|loader: { paths: { "<<mathjax-font>>": "/vendor/<
 output: {|'
 #+end_src
 
-#+name: sed-inject-mathjax-font-legacy
-#+begin_src sh
-sed -i '/<script type="text\/x-mathjax-config">/,/<\/script>/c\
-<script>\
-  window.MathJax = {\
-    tex: {\
-      ams: {\
-        multlineWidth: '\''85%'\''\
-      },\
-      tags: '\''ams'\'',\
-      tagSide: '\''right'\'',\
-      tagIndent: '\''.8em'\''\
-    },\
-    chtml: {\
-      scale: 1.0,\
-      displayAlign: '\''center'\'',\
-      displayIndent: '\''0em'\''\
-    },\
-    svg: {\
-      scale: 1.0,\
-      displayAlign: '\''center'\'',\
-      displayIndent: '\''0em'\''\
-    },\
-    loader: { paths: { "<<mathjax-font>>": "/vendor/<<mathjax-font>>-font" } },\
-    output: {\
-      font: '\''<<mathjax-font>>'\'',\
-      displayOverflow: '\''overflow'\''\
-    }\
-  };\
-</script>'
-#+end_src
-
 *** Fix ~jQuery~
 
 Some of the pages pull in ~jQuery~ from upstream; we have to host these locally as
@@ -343,18 +293,11 @@ replacements to make the relevant pages refer to the vendored version.
 #+begin_src sh
 find codex -path 'codex/deps' -prune -o -type f -name "*.html" -exec \
 	<<sed-inject-local-jquery-codex>> {} +
-find legacy-generated-repo -type f -name "*.html" -exec \
-	<<sed-inject-local-jquery-legacy>> {} +
 #+end_src
 
 #+name: sed-inject-local-jquery-codex
 #+begin_src sh
 sed -i 's|src="https://code.jquery.com/jquery-3.6.4.min.js"|src="/vendor/jquery-3.6.4.min.js"|g'
-#+end_src
-
-#+name: sed-inject-local-jquery-legacy
-#+begin_src sh
-sed -i 's|src="https://code.jquery.com/jquery-2.1.4.min.js"|src="/vendor/jquery-2.1.4.min.js"|g'
 #+end_src
 
 *** Fix Google web fonts
@@ -436,17 +379,12 @@ EOF
 #+end_src
 
 Now make the HTML content refer to the local fonts.
-[[(fix-google-fonts-use-source-serif-4)]] makes the old blog posts use "Source Serif
-4", not "Source Serif Pro" (because the former is what we download).
 
 #+name: fix-google-fonts
 #+begin_src sh
-find codex legacy-generated-repo -path 'codex/deps' -prune -o \
+find codex -path 'codex/deps' -prune -o \
 	-type f -name "*.html" -exec \
 	<<sed-use-local-google-fonts>> {} +
-
-# (ref:fix-google-fonts-use-source-serif-4)
-sed -i 's|Source Serif Pro|Source Serif 4|g' legacy-generated-repo/css/base.css
 #+end_src
 
 #+name: sed-use-local-google-fonts

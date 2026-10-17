@@ -30,13 +30,10 @@ lint: $(archive_file)
 
 site.tar.gz: $(archive_file) weave vendor/mathjax vendor/mathjax-newcm-font vendor/source-fonts
 	rm -f site.tar site.tar.gz
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 	cd codex && git submodule update --init --recursive
 
 	#
-	find legacy-generated-repo -type f -name "*.html" \
-		-exec sed -i 's|https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML|/vendor/mathjax/tex-mml-chtml.js|g' {} +
 	find codex -path 'codex/deps' -prune -o \
 		-type f -name "*.html" \
 		-exec sed -i 's|https://cdn.jsdelivr.net/npm/mathjax@4.0.0-beta.4/tex-mml-chtml.js|/vendor/mathjax/tex-mml-chtml.js|g' {} +
@@ -44,55 +41,17 @@ site.tar.gz: $(archive_file) weave vendor/mathjax vendor/mathjax-newcm-font vend
 	find codex -path 'codex/deps' -prune -o -type f -name "*.html" -exec \
 		sed -i 's|output:[[:space:]]*{|loader: { paths: { "mathjax-newcm": "/vendor/mathjax-newcm-font" } },\
 		output: {|' {} +
-	
-	find legacy-generated-repo -type f -name "*.html" -exec \
-		sed -i '/<script type="text\/x-mathjax-config">/,/<\/script>/c\
-		<script>\
-		  window.MathJax = {\
-		    tex: {\
-		      ams: {\
-		        multlineWidth: '\''85%'\''\
-		      },\
-		      tags: '\''ams'\'',\
-		      tagSide: '\''right'\'',\
-		      tagIndent: '\''.8em'\''\
-		    },\
-		    chtml: {\
-		      scale: 1.0,\
-		      displayAlign: '\''center'\'',\
-		      displayIndent: '\''0em'\''\
-		    },\
-		    svg: {\
-		      scale: 1.0,\
-		      displayAlign: '\''center'\'',\
-		      displayIndent: '\''0em'\''\
-		    },\
-		    loader: { paths: { "mathjax-newcm": "/vendor/mathjax-newcm-font" } },\
-		    output: {\
-		      font: '\''mathjax-newcm'\'',\
-		      displayOverflow: '\''overflow'\''\
-		    }\
-		  };\
-		</script>' {} +
 
 	find codex -path 'codex/deps' -prune -o -type f -name "*.html" -exec \
 		sed -i 's|src="https://code.jquery.com/jquery-3.6.4.min.js"|src="/vendor/jquery-3.6.4.min.js"|g' {} +
-	find legacy-generated-repo -type f -name "*.html" -exec \
-		sed -i 's|src="https://code.jquery.com/jquery-2.1.4.min.js"|src="/vendor/jquery-2.1.4.min.js"|g' {} +
 
-	find codex legacy-generated-repo -path 'codex/deps' -prune -o \
+	find codex -path 'codex/deps' -prune -o \
 		-type f -name "*.html" -exec \
 		sed -i \
 		's|href="https://fonts\.googleapis\.com[^"]*"|href="/vendor/source-fonts/source-fonts.css"|g' {} +
-	
-	#
-	sed -i 's|Source Serif Pro|Source Serif 4|g' legacy-generated-repo/css/base.css
 
 	#
-	tar cvf site.tar -C legacy-generated-repo --exclude='**/.*' .
-
-	#
-	tar rvf site.tar -C site .
+	tar cvf site.tar -C site .
 
 	#
 	find -L codex -path 'codex/deps/elisp/lilac/deps' -prune -o \
@@ -106,7 +65,6 @@ site.tar.gz: $(archive_file) weave vendor/mathjax vendor/mathjax-newcm-font vend
 	gzip site.tar
 
 	#
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 
 #
@@ -121,8 +79,6 @@ PAGES_DIR := listx.github.io
 
 publish: site.tar.gz
 	@test -d $(PAGES_DIR)/.git || { echo "Error: $(PAGES_DIR) is not a git repo." >&2; exit 1; }
-	# Remove everything except .git so deleted files disappear from the site.
-	find $(PAGES_DIR) -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
 	tar -xzf site.tar.gz -C $(PAGES_DIR)
 	# The tarball excludes dotfiles, so add these back.
 	touch $(PAGES_DIR)/.nojekyll
@@ -141,7 +97,6 @@ update:
 .PHONY: update
 
 clean:
-	git -C legacy-generated-repo reset --hard
 	git -C codex reset --hard
 	rm -rf \
 		$(archive_file) \
