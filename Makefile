@@ -116,23 +116,19 @@ vendor/mathjax vendor/mathjax-newcm-font &:
 vendor/source-fonts:
 	./vendor-source-fonts.sh
 
-SRHT_TOKEN != cat .srht-pages-token 2>/dev/null || echo ""
+PAGES_DIR := listx.github.io
 
 publish: site.tar.gz
-	@if [ -z "$(SRHT_TOKEN)" ]; then \
-		echo "Error: .srht-pages-token is empty or missing." >&2; \
-		exit 1; \
-	fi
-	@echo "Uploading site to SourceHut Pages..."
-	@curl --oauth2-bearer "$(SRHT_TOKEN)" \
-		-Fcontent=@site.tar.gz \
-		https://pages.sr.ht/publish/funloop.org
-	@printf \
-		'<meta http-equiv="refresh" content="0; url=https://funloop.org/">' > index.html && \
-		tar -czf - index.html | \
-		curl --oauth2-bearer "$(SRHT_TOKEN)" \
-		-F content=@- \
-		https://pages.sr.ht/publish/www.funloop.org
+	@test -d $(PAGES_DIR)/.git || { echo "Error: $(PAGES_DIR) is not a git repo." >&2; exit 1; }
+	# Remove everything except .git so deleted files disappear from the site.
+	find $(PAGES_DIR) -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
+	tar -xzf site.tar.gz -C $(PAGES_DIR)
+	# The tarball excludes dotfiles, so add these back.
+	touch $(PAGES_DIR)/.nojekyll
+	cd $(PAGES_DIR) && \
+		git add -A && \
+		{ git diff --cached --quiet || git commit -m "update"; } && \
+		git push
 	touch publish
 
 gitconfig:

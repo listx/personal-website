@@ -12,6 +12,7 @@ code/toy/binary-search-c
 code/toy/binary-search-hs
 .direnv
 site
+listx.github.io
 .srht-pages-token
 update-deps
 tangle
