@@ -1,6 +1,6 @@
 name = "Linus Arver's Website"
 homepage = "https://funloop.org"
-repo = "https://git.sr.ht/~listx/personal-website"
+repo = "https://github.com/listx/personal-website"
 version = ""
 nonTangledPathspecs = [
    ":(exclude,top).gitmodules",

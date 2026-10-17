@@ -10,20 +10,15 @@ I originally started a blog about various programming-related things [[https://z
 so I created [[https://github.com/listx/listx_blog][a different blog]] in 2013. This version used [[https://jaspervdj.be/hakyll/][Hakyll]] as the static site
 generator. In 2026, I switched away from Hakyll to [[https://lilac.funloop.org][Lilac]], a custom literate
 programming tool I developed, while retaining most of the original content as
-is. The source code of the latest version is also hosted in SourceHut [[https://git.sr.ht/~listx/personal-website][here]].
+is. The source code of the latest version is also hosted [[https://github.com/listx/personal-website][here]].
 
-** GitHub+Hakyll vs SourceHut+Lilac
+** Hakyll vs Lilac
 
 When we used Hakyll, we would generate the site, then commit all of the
 generated HTML and other static artifacts to a separate Git repo, and then host
 that on GitHub Pages.
 
-However, we've since moved to SourceHut for hosting. SourceHut's model is
-slightly different because it just hosts a tarball of content, which is uploaded
-to their server. So the key difference is that the generated site is /not/ a Git
-repo.
-
-Another difference is that we use Lilac to generate the HTML. It is
+We now use Lilac to generate the HTML. It is
 straightforward enough to use Lilac to write new content, but the Hakyll-era
 content still needs to be included in the tarball because there are old URLs out
 there that still reference it. See [[id:d33f8893-02be-4e99-9d53-0e2c274ba3d3][Old content]].
@@ -34,7 +29,7 @@ there that still reference it. See [[id:d33f8893-02be-4e99-9d53-0e2c274ba3d3][Ol
 #+begin_src toml
 name = "Linus Arver's Website"
 homepage = "https://funloop.org"
-repo = "https://git.sr.ht/~listx/personal-website"
+repo = "https://github.com/listx/personal-website"
 version = ""
 nonTangledPathspecs = [
    ":(exclude,top).gitmodules",
@@ -178,6 +173,7 @@ vendor/mathjax vendor/mathjax-newcm-font &:
 vendor/source-fonts:
 	./vendor-source-fonts.sh
 
+# (ref:Makefile:publish-pages-dir)
 PAGES_DIR := listx.github.io
 
 publish: site.tar.gz
@@ -202,10 +198,10 @@ after which we tar up Lilac's woven content into the same tar file.
 
 [[(Makefile:publish-codex)]] publishes the https://git.sr.ht/~listx/codex repo.
 
-Publishing the site requires a personal access token from SourceHut, which we
-ignore from our repo (checking it into Git would be a disaster!). The actual
-command to publish is quite straightforward though, as we just need to invoke a
-single ~curl~ command.
+Publishing the site just means extracting it to the ~PAGES_DIR~
+[[(Makefile:publish-pages-dir)]]. That directory is a Git repo which houses all of
+the static content to be hosted by GitHub Pages, so we commit any changes (if
+any) and push it up.
 
 [[(Makefile:publish-cleanup)]] cleans up the submodule directories, because fixing
 the MathJax (by modifying their HTML files to refer to our vendored versions)
@@ -215,7 +211,12 @@ whether a submodule is "dirty").
 
 *** Fix MathJax
 
-Because SourceHut does not allow pulling in MathJax over a CDN, we have to
+There was a brief period of time when we used [[id:b85b8a9e-05ec-414c-a195-43830e2f9dbd][SourceHut]] for hosting. SourceHut
+did not allow any use of a CDN (*everything* had to be self-contained), so we had
+to vendor everything. While this made things tricky, on the flip side everything
+is now self-contained, including MathJax sources.
+
+We have to
 modify the HTML files to use a locally vendored version
 [[(Makefile:publish-fix-mathjax)]] via [[fix-mathjax]], and also include MathJax
 dependencies in the tarball [[(Makefile:publish-mathjax)]].
@@ -287,7 +288,7 @@ find legacy-generated-repo -type f -name "*.html" -exec \
 Below we modify the HTML files depending on their "flavor". The critical piece
 in each of the code blocks below is telling MathJax to load the fonts from the
 local ~/vendor/<<mathjax-font>>-font~ directory. If we don't do this, then MathJax
-still tries to load fonts from a CDN, which will break for SourceHut.
+still tries to load fonts from a CDN.
 
 #+name: mathjax-font
 #+begin_src txt

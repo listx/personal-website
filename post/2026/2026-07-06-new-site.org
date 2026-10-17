@@ -20,6 +20,11 @@ It's been a few years since I started looking for something better than Hakyll.
 In that time I've written Lilac, and so, I used it to update this site.
 
 * From GitHub to SourceHut
+:PROPERTIES:
+:ID:       b85b8a9e-05ec-414c-a195-43830e2f9dbd
+:END:
+
+EDIT 2026-10-17: We ended up [[id:b266a352-68eb-4997-8bda-0f34c2907f42][moving back to GitHub]].
 
 This site is hosted on SourceHut. Why the move away from GitHub pages? There are
 a few reasons:

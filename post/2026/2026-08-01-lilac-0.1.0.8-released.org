@@ -15,7 +15,7 @@ needed a way to use it in a reliable way.
 
 I use Nix to build Lilac, and then use [[https://docs.cachix.org/][Cachix]] to store the binary builds. Then I
 pull it down for my dotfiles repo. It works quite well. All I need to do is just
-tweak the Lilac version number ([[https://git.sr.ht/~listx/syscfg/tree/6f3692c0530aee1ca138ce526847bbe6dcb22e34/item/doc/index.org#L358][example]]) and my Nix environment will just pull
+tweak the Lilac version number ([[https://github.com/listx/syscfg/blob/6f3692c0530aee1ca138ce526847bbe6dcb22e34/doc/index.org?plain=1#L358][example]]) and my Nix environment will just pull
 it down from Cachix, because Lilac pushes binary caches whenever the ~main~ branch
 gets updated (and ~main~ currently always follows the latest Git tag from a
 version bump).
@@ -39,7 +39,7 @@ about how the code works (because the code is right there next to the prose).
 
 ** Cons
 
-*Refactors*. One time, I [[https://git.sr.ht/~listx/lilac/commit/67ab56e2d70269d34b4a2d1bb3787a2c22cede8e][refactored (renamed) something]]. Not just the naming of
+*Refactors*. One time, I [[https://github.com/listx/lilac/commit/67ab56e2d70269d34b4a2d1bb3787a2c22cede8e][refactored (renamed) something]]. Not just the naming of
 something in the code, but also the accompanying prose language. It was tough to
 hunt down the prose areas. I mean, it wasn't mentally difficult, but rather,
 just mundane and annoying. I suppose agentic AI could help here somewhat, but I

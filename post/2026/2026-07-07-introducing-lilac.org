@@ -105,7 +105,7 @@ much ceremony. That's what Lilac is like for me.
 
 * Current status of Lilac
 
-So [[https://lilac.funloop.org/][Lilac]] ([[https://git.sr.ht/~listx/lilac][source]]) is written in LP, and uses itself to tangle and weave itself.
+So [[https://lilac.funloop.org/][Lilac]] ([[https://github.com/listx/lilac][source]]) is written in LP, and uses itself to tangle and weave itself.
 It's about 15K LOC of Haskell (the largest program I've ever written), in about
 32K LOC of Orgmode files. It's released under the GPL v2 license, just like the
 Linux Kernel and Git.
