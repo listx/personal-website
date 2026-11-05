@@ -5,6 +5,8 @@
 
 * Posts
 
+  - 2026-11-06 [[id:2abcd07b-dbb7-4b70-b878-a2d2bf2751d3][I tried out Claude Code Opus 5.5]]
+
   - 2026-10-17 [[id:b266a352-68eb-4997-8bda-0f34c2907f42][Moving back to GitHub]]
 
   - 2026-10-15 [[id:ed1f06ae-2cb0-4b0c-934d-cbdc6f02fac7][Thoughts on Software and AI]]
