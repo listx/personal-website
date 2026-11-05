@@ -16,8 +16,12 @@ Example:
         joined (->> *command-line-args*
                     (map str/lower-case)
                     (str/join sep))
-        date-str (str (java.time.LocalDate/now))
-        fname (str date-str "-" joined ".org")
+        today (java.time.LocalDate/now)
+        date-str (str today)
+        ;; Posts live in a per-year folder next to this script (post/YYYY).
+        year-dir (fs/path (fs/parent (fs/absolutize *file*))
+                          (str (.getYear today)))
+        fname (str (fs/path year-dir (str date-str "-" joined ".org")))
 
         ;; Handle Org header info (space-separated, original casing)
         title-str (str/join " " *command-line-args*)
@@ -28,5 +32,6 @@ Example:
                           ":END:\n"
                           "#+title: " title-str "\n\nHello\n")]
 
+    (fs/create-dirs year-dir)
     (spit fname file-content)
     (println (str "Created file: " fname))))
