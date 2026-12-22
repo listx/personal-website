@@ -37,7 +37,7 @@ site.tar.gz: $(archive_file) weave vendor/mathjax vendor/mathjax-newcm-font vend
 	find codex -path 'codex/deps' -prune -o \
 		-type f -name "*.html" \
 		-exec sed -i 's|https://cdn.jsdelivr.net/npm/mathjax@4.0.0-beta.4/tex-mml-chtml.js|/vendor/mathjax/tex-mml-chtml.js|g' {} +
-	
+
 	find codex -path 'codex/deps' -prune -o -type f -name "*.html" -exec \
 		sed -i 's|output:[[:space:]]*{|loader: { paths: { "mathjax-newcm": "/vendor/mathjax-newcm-font" } },\
 		output: {|' {} +
